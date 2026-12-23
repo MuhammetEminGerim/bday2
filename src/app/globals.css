@@ -1,0 +1,232 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #fdf9f6;
+  --surface-blossom: #f9eff2;
+  --surface-paper: #fffdfb;
+  --ink-primary: #2e2026;
+  --ink-muted: #6c545d;
+  --accent-sakura: #b85d76;
+  --accent-gold: #b08b57;
+}
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+}
+
+html {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+}
+
+.paper-surface {
+  background-color: var(--surface-paper);
+  background-image: radial-gradient(
+    rgba(184, 93, 118, 0.04) 1px,
+    transparent 0
+  );
+  background-size: 24px 24px;
+}
+
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tagSway {
+  0%,
+  100% {
+    transform: rotate(-1.8deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes caretBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.stage-in {
+  animation: stageIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tag-sway {
+  transform-origin: top center;
+  animation: tagSway 5s ease-in-out infinite;
+}
+
+.caret {
+  animation: caretBlink 1s step-end infinite;
+}
+
+@keyframes tickerScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes tvStaticFlicker {
+  0% {
+    background-position: 0 0;
+  }
+  25% {
+    background-position: -30px 20px;
+  }
+  50% {
+    background-position: 20px -25px;
+  }
+  75% {
+    background-position: -15px -10px;
+  }
+  100% {
+    background-position: 10px 30px;
+  }
+}
+
+@keyframes crtRollBar {
+  0% {
+    transform: translateY(-120%);
+  }
+  100% {
+    transform: translateY(520%);
+  }
+}
+
+@keyframes crtFlicker {
+  0%,
+  100% {
+    opacity: 0.99;
+  }
+  50% {
+    opacity: 0.965;
+  }
+}
+
+.crt-scanlines {
+  background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0) 1.5px,
+      rgba(0, 0, 0, 0.38) 2px,
+      rgba(0, 0, 0, 0.38) 3.5px
+    ),
+    repeating-linear-gradient(
+      to right,
+      rgba(255, 60, 60, 0.045) 0px,
+      rgba(60, 255, 110, 0.03) 1px,
+      rgba(70, 140, 255, 0.045) 2px,
+      transparent 3px
+    );
+}
+
+.crt-vignette {
+  box-shadow: inset 0 0 88px rgba(0, 0, 0, 0.72),
+    inset 0 0 22px rgba(0, 0, 0, 0.45),
+    inset 0 1px 12px rgba(255, 245, 230, 0.14);
+}
+
+.crt-glass-sheen {
+  background: radial-gradient(
+    ellipse 75% 50% at 20% 12%,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.04) 42%,
+    transparent 68%
+  );
+}
+
+.crt-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.22;
+}
+
+.crt-roll-bar {
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 250, 240, 0.11) 50%,
+    transparent 100%
+  );
+  animation: crtRollBar 6.5s linear infinite;
+}
+
+.crt-flicker {
+  animation: crtFlicker 0.16s infinite;
+}
+
+.tv-ticker-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: tickerScroll 22s linear infinite;
+}
+
+.tv-static-snow {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 0),
+    radial-gradient(rgba(190, 190, 190, 0.7) 1px, transparent 0);
+  background-size: 6px 6px, 9px 9px;
+  background-color: #2b272c;
+  animation: tvStaticFlicker 0.16s steps(4) infinite;
+}
+
+@keyframes sakuraSwayLeft {
+  0%,
+  100% {
+    transform: rotate(-1.6deg) skewX(-0.8deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(2.4deg) skewX(1.2deg) translate3d(6px, 5px, 0);
+  }
+}
+
+@keyframes sakuraSwayRight {
+  0%,
+  100% {
+    transform: rotate(1.8deg) skewX(0.9deg) translate3d(0, 2px, 0);
+  }
+  50% {
+    transform: rotate(-2.2deg) skewX(-1.1deg) translate3d(-6px, -3px, 0);
+  }
+}
+
+.sakura-sway-left {
+  transform-origin: 0% 0%;
+  will-change: transform;
+  animation: sakuraSwayLeft 6.2s ease-in-out infinite;
+}
+
+.sakura-sway-right {
+  transform-origin: 100% 0%;
+  will-change: transform;
+  animation: sakuraSwayRight 7.4s ease-in-out -2.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .stage-in,
+  .tag-sway,
+  .caret,
+  .tv-static-snow,
+  .crt-flicker {
+    animation: none;
+  }
+}
