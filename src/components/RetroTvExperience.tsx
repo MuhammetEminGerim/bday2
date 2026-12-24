@@ -30,11 +30,16 @@ import { PublicCapsuleState, TimeCapsuleSection } from "./TimeCapsuleSection";
 
 type ChannelId = 1 | 2 | 3 | 4;
 
-const CHANNELS: Array<{ id: ChannelId; code: string; label: string }> = [
-  { id: 1, code: "01", label: "2004 Haber" },
-  { id: 2, code: "02", label: "Mektup" },
-  { id: 3, code: "03", label: "Hediyen" },
-  { id: 4, code: "04", label: "2027 Notu" },
+const CHANNELS: Array<{
+  id: ChannelId;
+  code: string;
+  label: string;
+  shortLabel: string;
+}> = [
+  { id: 1, code: "01", label: "2004 Haber", shortLabel: "Haber" },
+  { id: 2, code: "02", label: "Mektup", shortLabel: "Mektup" },
+  { id: 3, code: "03", label: "Hediyen", shortLabel: "Hediye" },
+  { id: 4, code: "04", label: "2027 Notu", shortLabel: "2027" },
 ];
 
 const TICKER_TEXT =
@@ -153,8 +158,8 @@ export function RetroTvExperience({
 
       <SakuraCanvas />
 
-      {/* Minimal top-right keepsake controls */}
-      <div className="fixed right-4 top-4 z-40 flex items-center gap-2">
+      {/* Top-right keepsake controls: in-flow on mobile so they never overlap scrolled text, fixed on desktop */}
+      <div className="relative z-40 flex w-full justify-end gap-2 px-4 pt-4 sm:fixed sm:right-4 sm:top-4 sm:w-auto sm:p-0">
         <button
           type="button"
           onClick={() => setArchiveOpen(true)}
@@ -166,15 +171,15 @@ export function RetroTvExperience({
         <AudioPlayer ref={audioRef} />
       </div>
 
-      <main className="relative z-10 mx-auto flex min-h-dvh max-w-5xl flex-col items-center justify-center px-4 pb-16 pt-24 sm:px-6 sm:py-20">
+      <main className="relative z-10 mx-auto flex min-h-[calc(100dvh-56px)] max-w-5xl flex-col items-center justify-center px-3 pb-12 pt-4 sm:min-h-dvh sm:px-6 sm:py-20">
         {/* Subtle broadcast title above TV */}
-        <div className="mb-6 text-center">
-          <p className="text-xs tracking-[0.2em] text-[#8d7468] uppercase">
+        <div className="mb-4 text-center sm:mb-6">
+          <p className="text-[11px] tracking-[0.2em] text-[#8d7468] uppercase sm:text-xs">
             25 Aralık 2026 · Özel Yayın
           </p>
           <h1
             className="mt-1 font-serif font-medium italic leading-tight text-[#2e2026]"
-            style={{ fontSize: "clamp(2.25rem, 5vw, 3.5rem)" }}
+            style={{ fontSize: "clamp(2.1rem, 5vw, 3.5rem)" }}
           >
             {BIRTHDAY_CONFIG.recipientHonorific}&apos;a
           </h1>
@@ -183,9 +188,45 @@ export function RetroTvExperience({
         {/* Retro 2004 Cream Mini Television Chassis */}
         <section
           aria-label="Nostaljik 25.12 Televizyonu"
-          className="w-full max-w-[920px] rounded-[30px] border-2 border-[#d8c4ae] bg-gradient-to-b from-[#f5ebde] via-[#ecdecb] to-[#dfccb5] p-4 shadow-[0_36px_80px_-28px_rgba(88,58,42,0.42),inset_0_2px_0_rgba(255,255,255,0.75)] sm:p-6"
+          className="w-full max-w-[920px] rounded-[26px] border-2 border-[#d8c4ae] bg-gradient-to-b from-[#f5ebde] via-[#ecdecb] to-[#dfccb5] p-3 shadow-[0_36px_80px_-28px_rgba(88,58,42,0.42),inset_0_2px_0_rgba(255,255,255,0.75)] sm:rounded-[30px] sm:p-6"
         >
-          <div className="grid gap-5 lg:grid-cols-[1fr_200px] lg:items-stretch">
+          {/* Mobile / Tablet compact top channel strip (always reachable above tall channels) */}
+          <div
+            role="tablist"
+            aria-label="Mobil TV Kanalları"
+            className="mb-3 grid grid-cols-4 gap-1.5 lg:hidden"
+          >
+            {CHANNELS.map((ch) => {
+              const active = poweredOn && channel === ch.id;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleChannelClick(ch.id)}
+                  className={`flex flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition-colors ${
+                    active
+                      ? "border-[#b85d76] bg-[#b85d76] text-[#fffdfb] shadow-xs"
+                      : "border-[#d4bfa9] bg-[#f8f1e8]/95 text-[#55423d] hover:border-[#b85d76]/60"
+                  }`}
+                >
+                  <span
+                    className={`tabular-nums text-[10px] leading-none ${
+                      active ? "text-[#fde2ea]" : "text-[#9c8276]"
+                    }`}
+                  >
+                    {ch.code}
+                  </span>
+                  <span className="mt-1 text-[11px] font-medium leading-none">
+                    {ch.shortLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid gap-3 lg:grid-cols-[1fr_200px] lg:items-stretch lg:gap-5">
             {/* Recessed CRT Screen Bezel */}
             <div className="relative overflow-hidden rounded-[22px] border-[5px] border-[#42383a] bg-[#1a1618] shadow-[inset_0_6px_18px_rgba(0,0,0,0.75)]">
               {/* Screen interior */}
@@ -378,8 +419,56 @@ export function RetroTvExperience({
               </div>
             </div>
 
-            {/* Physical Retro TV Control Deck */}
-            <aside className="flex flex-col justify-between gap-5 rounded-[20px] border border-[#d6c2ab] bg-[#e9d9c5]/90 p-4 shadow-[inset_0_2px_6px_rgba(120,85,60,0.12)]">
+            {/* Mobile / Tablet sleek single-row TV chin */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#d6c2ab] bg-[#e9d9c5]/90 px-3.5 py-2.5 shadow-[inset_0_1px_4px_rgba(120,85,60,0.1)] lg:hidden">
+              <div className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className={`h-2.5 w-2.5 rounded-full transition-colors ${
+                    poweredOn
+                      ? "bg-[#5da87a] shadow-[0_0_8px_#5da87a]"
+                      : "bg-[#c96268] shadow-[0_0_6px_rgba(201,98,104,0.6)]"
+                  }`}
+                />
+                <span className="font-serif text-sm font-semibold tracking-wider text-[#4d3c36]">
+                  25.12 TV
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {poweredOn && channel === 1 && hasVideoFile && (
+                  <button
+                    type="button"
+                    onClick={() => setVideoMuted((m) => !m)}
+                    aria-label={videoMuted ? "Sesi aç" : "Sesi kapat"}
+                    className="inline-flex items-center justify-center rounded-lg border border-[#c9b29c] bg-[#f6eee4] p-1.5 text-[#55423d]"
+                  >
+                    {videoMuted ? (
+                      <VolumeX className="h-3.5 w-3.5" />
+                    ) : (
+                      <Volume2 className="h-3.5 w-3.5 text-[#b85d76]" />
+                    )}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handlePowerToggle}
+                  aria-label={poweredOn ? "Televizyonu kapat" : "Televizyonu aç"}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    poweredOn
+                      ? "border-[#c9b29c] bg-[#f6eee4] text-[#55423d]"
+                      : "border-[#b85d76] bg-[#b85d76] text-white"
+                  }`}
+                >
+                  <Power className="h-3.5 w-3.5" />
+                  <span>{poweredOn ? "Kapat" : "Aç"}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Desktop Physical Retro TV Control Deck */}
+            <aside className="hidden flex-col justify-between gap-5 rounded-[20px] border border-[#d6c2ab] bg-[#e9d9c5]/90 p-4 shadow-[inset_0_2px_6px_rgba(120,85,60,0.12)] lg:flex">
               {/* Top brand + LED + Rotary Dial */}
               <div className="flex items-center justify-between lg:flex-col lg:items-center lg:gap-4">
                 <div className="flex items-center gap-2">

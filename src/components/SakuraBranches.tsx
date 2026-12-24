@@ -11,7 +11,7 @@ export function SakuraBranches() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[560px] overflow-hidden select-none"
+      className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[360px] overflow-hidden select-none sm:h-[560px]"
       style={{
         maskImage: "linear-gradient(to bottom, black 64%, transparent 100%)",
         WebkitMaskImage:

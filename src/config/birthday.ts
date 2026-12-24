@@ -23,8 +23,8 @@ export const BIRTHDAY_CONFIG = {
   letterParagraphs: [
     "Aradan bir yıl daha geçti ama seni düşündüğümde içimde oluşan o his hiç değişmedi. Hislerimi kelimelere dökmekte hâlâ pek iyi değilim, ama bu günü yine sessiz geçmek istemedim.",
     "Varlığın ve gülüşün, geçen yıl olduğu gibi hâlâ hayatımdaki en güzel detay. Seninle aynı zamana denk gelmek, hâlâ başıma gelen en zarif tesadüf.",
-    "Yeni yaşında yolun hep güzelliklerle kesişsin; yüzünden o tebessüm hiç eksik olmasın. Bugün yüzüne ufak da olsa bir gülümseme bırakabildiysem ne mutlu bana.",
-    "İyi ki doğdun, iyi ki varsın.",
+    "Yeni yaşın sana hep güzel günler, güzel tesadüfler getirsin. Bugün yüzünde ufak da olsa bir tebessüm bırakabildiysem ne mutlu bana.",
+    "Doğum günün kutlu olsun.",
   ],
   archive2025: {
     siteUrl: "https://bday-fawn-nine.vercel.app/",
