@@ -24,7 +24,7 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
 
   useEffect(() => {
     if (audioRef.current) {
-      audioRef.current.volume = 0.78;
+      audioRef.current.volume = 0.85;
     }
 
     const pauseAll = () => {
@@ -129,7 +129,7 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
     }
     if (playing) return;
     if (audio) {
-      audio.volume = 0.78;
+      audio.volume = 0.85;
       audio
         .play()
         .then(() => setPlaying(true))
