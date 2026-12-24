@@ -158,16 +158,16 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
         type="button"
         onClick={toggleAudio}
         aria-label={playing ? "Müziği durdur" : "Müziği başlat"}
-        className="inline-flex items-center gap-1.5 rounded-full border border-[#e5cfd5] bg-[#fffdfb]/90 px-3.5 py-1.5 text-xs text-[#2e2026] shadow-xs transition-colors hover:border-[#b85d76] hover:text-[#b85d76]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[#273d66]/45 px-3.5 py-1.5 text-xs text-white shadow-sm backdrop-blur-md transition-colors hover:border-white/55 hover:bg-[#273d66]/65"
       >
         {playing ? (
           <>
-            <Volume2 className="h-3.5 w-3.5 text-[#b85d76]" />
+            <Volume2 className="h-3.5 w-3.5 text-[#ffd5dc]" />
             <span>Müzik açık</span>
           </>
         ) : (
           <>
-            <VolumeX className="h-3.5 w-3.5 text-[#8a7079]" />
+            <VolumeX className="h-3.5 w-3.5 text-white/75" />
             <span>Müzik</span>
           </>
         )}

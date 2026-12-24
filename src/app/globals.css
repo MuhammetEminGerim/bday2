@@ -186,36 +186,20 @@ html {
   animation: tvStaticFlicker 0.16s steps(4) infinite;
 }
 
-@keyframes sakuraSwayLeft {
+@keyframes sakuraCanopyBreeze {
   0%,
   100% {
-    transform: rotate(-1.6deg) skewX(-0.8deg) translate3d(0, 0, 0);
+    transform: scale(1.04) rotate(-0.45deg) translate3d(0px, 0px, 0);
   }
   50% {
-    transform: rotate(2.4deg) skewX(1.2deg) translate3d(6px, 5px, 0);
+    transform: scale(1.045) rotate(0.55deg) translate3d(5px, 3px, 0);
   }
 }
 
-@keyframes sakuraSwayRight {
-  0%,
-  100% {
-    transform: rotate(1.8deg) skewX(0.9deg) translate3d(0, 2px, 0);
-  }
-  50% {
-    transform: rotate(-2.2deg) skewX(-1.1deg) translate3d(-6px, -3px, 0);
-  }
-}
-
-.sakura-sway-left {
-  transform-origin: 0% 0%;
+.sakura-canopy-breeze {
+  transform-origin: 50% 0%;
   will-change: transform;
-  animation: sakuraSwayLeft 6.2s ease-in-out infinite;
-}
-
-.sakura-sway-right {
-  transform-origin: 100% 0%;
-  will-change: transform;
-  animation: sakuraSwayRight 7.4s ease-in-out -2.1s infinite;
+  animation: sakuraCanopyBreeze 7.5s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

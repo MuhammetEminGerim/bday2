@@ -160,34 +160,34 @@ export function RetroTvExperience({
   const knobRotation = (channel - 1) * 42 - 63;
 
   return (
-    <div className="relative min-h-dvh overflow-x-clip bg-[radial-gradient(ellipse_at_top,#fdf8f2_0%,#f5ece1_68%,#ede0d2_100%)] text-[#2e2026]">
-      {/* Live gently swaying sakura branches behind TV */}
+    <div className="relative min-h-dvh overflow-x-clip bg-[#557cb4] text-[#2e2026]">
+      {/* Full-bleed photorealistic sunlit sakura canopy over spring sky */}
       <SakuraBranches />
 
       <SakuraCanvas />
 
-      {/* Top-right keepsake controls: in-flow on mobile so they never overlap scrolled text, fixed on desktop */}
+      {/* Top-right frosted-glass keepsake controls */}
       <div className="relative z-40 flex w-full justify-end gap-2 px-4 pt-4 sm:fixed sm:right-4 sm:top-4 sm:w-auto sm:p-0">
         <button
           type="button"
           onClick={() => setArchiveOpen(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd0c2] bg-[#fffdfb]/90 px-3.5 py-1.5 text-xs text-[#6c545d] shadow-xs backdrop-blur-sm transition-colors hover:border-[#b85d76] hover:text-[#2e2026]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[#273d66]/45 px-3.5 py-1.5 text-xs text-white shadow-sm backdrop-blur-md transition-colors hover:border-white/55 hover:bg-[#273d66]/65"
         >
-          <History className="h-3.5 w-3.5 text-[#b85d76]" />
+          <History className="h-3.5 w-3.5 text-[#ffd5dc]" />
           <span>2004 Gazetesi</span>
         </button>
         <AudioPlayer ref={audioRef} />
       </div>
 
-      <main className="relative z-10 mx-auto flex min-h-[calc(100dvh-56px)] max-w-5xl flex-col items-center justify-center px-3 pb-12 pt-4 sm:min-h-dvh sm:px-6 sm:py-20">
-        {/* Subtle broadcast title above TV */}
+      <main className="relative z-10 mx-auto flex min-h-[calc(100dvh-56px)] max-w-5xl flex-col items-center justify-center px-3 pb-12 pt-10 sm:min-h-dvh sm:px-6 sm:pt-28 sm:pb-16">
+        {/* Crisp white broadcast title over the spring sky */}
         <div className="mb-4 text-center sm:mb-6">
-          <p className="text-[11px] tracking-[0.2em] text-[#8d7468] uppercase sm:text-xs">
+          <p className="text-[11px] font-medium tracking-[0.22em] text-white/85 uppercase drop-shadow-[0_1px_4px_rgba(24,42,76,0.45)] sm:text-xs">
             25 Aralık 2026 · Özel Yayın
           </p>
           <h1
-            className="mt-1 font-serif font-medium italic leading-tight text-[#2e2026]"
-            style={{ fontSize: "clamp(2.1rem, 5vw, 3.5rem)" }}
+            className="mt-1 font-serif font-medium italic leading-tight text-white drop-shadow-[0_2px_10px_rgba(24,42,76,0.38)]"
+            style={{ fontSize: "clamp(2.2rem, 5vw, 3.6rem)" }}
           >
             {BIRTHDAY_CONFIG.recipientHonorific}&apos;a
           </h1>
@@ -589,7 +589,7 @@ export function RetroTvExperience({
         </section>
 
         {/* Subtle hint below TV */}
-        <p className="mt-5 text-center text-xs text-[#8d7468]">
+        <p className="mt-5 text-center text-xs text-white/85 drop-shadow-[0_1px_4px_rgba(24,42,76,0.4)]">
           Kanallar arasında geçmek için düğmeleri veya çevirmeli tuşu
           kullanabilirsin.
         </p>
