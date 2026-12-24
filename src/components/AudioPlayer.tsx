@@ -21,17 +21,11 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
-  const hasMp3Ref = useRef<boolean>(false);
 
   useEffect(() => {
-    // Pre-check once on mount so tap handlers stay 100% synchronous on iOS Safari
-    fetch("/music.mp3", { method: "HEAD" })
-      .then((res) => {
-        hasMp3Ref.current = res.ok;
-      })
-      .catch(() => {
-        hasMp3Ref.current = false;
-      });
+    if (audioRef.current) {
+      audioRef.current.volume = 0.78;
+    }
 
     const pauseAll = () => {
       audioRef.current?.pause();
@@ -128,12 +122,21 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
   };
 
   const startPlaybackSync = () => {
+    const audio = audioRef.current;
+    if (audio && !audio.paused) {
+      setPlaying(true);
+      return;
+    }
     if (playing) return;
-    if (hasMp3Ref.current && audioRef.current) {
-      audioRef.current
+    if (audio) {
+      audio.volume = 0.78;
+      audio
         .play()
         .then(() => setPlaying(true))
-        .catch(() => {
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "AbortError") {
+            return;
+          }
           startMusicBoxSynth();
           setPlaying(true);
         });
@@ -143,11 +146,15 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
     setPlaying(true);
   };
 
+  const pauseAllSync = () => {
+    audioRef.current?.pause();
+    stopSynth();
+    setPlaying(false);
+  };
+
   const toggleAudio = () => {
-    if (playing) {
-      audioRef.current?.pause();
-      stopSynth();
-      setPlaying(false);
+    if (playing || (audioRef.current && !audioRef.current.paused)) {
+      pauseAllSync();
       return;
     }
     startPlaybackSync();
@@ -155,22 +162,27 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
 
   useImperativeHandle(ref, () => ({
     startIfPaused: () => {
-      if (!playing) {
+      if (!playing && (!audioRef.current || audioRef.current.paused)) {
         startPlaybackSync();
       }
     },
     pauseIfPlaying: () => {
-      if (playing) {
-        audioRef.current?.pause();
-        stopSynth();
-        setPlaying(false);
-      }
+      pauseAllSync();
     },
   }));
 
   return (
     <div className="flex items-center">
-      <audio ref={audioRef} src="/music.mp3" loop preload="none" />
+      <audio
+        ref={audioRef}
+        src="/music.mp3"
+        loop
+        preload="auto"
+        onPlay={() => setPlaying(true)}
+        onPause={() => {
+          if (!ctxRef.current) setPlaying(false);
+        }}
+      />
       <button
         type="button"
         onClick={toggleAudio}
