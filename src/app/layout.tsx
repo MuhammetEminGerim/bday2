@@ -17,11 +17,10 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "25 Aralık 2026 · Petek Hanım",
-  description:
-    "22. yaşında sakuralar eşliğinde dünyaya senin adına açacak bir çiçek.",
+  description: "25 Aralık 2004 arşivinden özel bir yayın.",
   openGraph: {
-    title: "Petek Hanım'a Özel · 25 Aralık 2026",
-    description: "22. yaşın için naif bir sürpriz, iyilik seçimin ve 2027 zaman kapsülü.",
+    title: "Petek Hanım'a · 25 Aralık",
+    description: "25 Aralık 2004 arşivinden özel bir yayın...",
   },
 };
 
