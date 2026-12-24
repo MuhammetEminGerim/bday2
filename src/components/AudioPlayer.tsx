@@ -22,7 +22,29 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    const pauseAll = () => {
+      audioRef.current?.pause();
+      if (timerRef.current) {
+        window.clearInterval(timerRef.current);
+        timerRef.current = null;
+      }
+      if (ctxRef.current) {
+        ctxRef.current.close().catch(() => undefined);
+        ctxRef.current = null;
+      }
+      setPlaying(false);
+    };
+
+    const handleVisibility = () => {
+      if (document.hidden) pauseAll();
+    };
+
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pagehide", pauseAll);
+
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pagehide", pauseAll);
       if (timerRef.current) window.clearInterval(timerRef.current);
       if (ctxRef.current) {
         ctxRef.current.close().catch(() => undefined);

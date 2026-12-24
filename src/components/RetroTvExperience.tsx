@@ -86,7 +86,15 @@ export function RetroTvExperience({
       .then((res) => setHasVideoFile(res.ok))
       .catch(() => setHasVideoFile(false));
 
+    const handleVisibility = () => {
+      if (document.hidden && videoRef.current) {
+        videoRef.current.pause();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
+      document.removeEventListener("visibilitychange", handleVisibility);
       if (switchTimerRef.current) window.clearTimeout(switchTimerRef.current);
     };
   }, []);
