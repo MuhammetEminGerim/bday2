@@ -9,8 +9,9 @@ export interface AudioPlayerHandle {
 }
 
 /**
- * Plays `/music.mp3` if placed in `public/music.mp3`, and falls back to a
- * gentle Web Audio sakura music-box / warm pad so audio never fails.
+ * Plays `/music.mp3` if present, otherwise a gentle Web Audio sakura music-box
+ * pad. Keeps AudioContext creation/resume strictly synchronous inside user tap
+ * handlers so iOS Safari never blocks playback.
  */
 export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
   _,
@@ -20,8 +21,18 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const timerRef = useRef<number | null>(null);
+  const hasMp3Ref = useRef<boolean>(false);
 
   useEffect(() => {
+    // Pre-check once on mount so tap handlers stay 100% synchronous on iOS Safari
+    fetch("/music.mp3", { method: "HEAD" })
+      .then((res) => {
+        hasMp3Ref.current = res.ok;
+      })
+      .catch(() => {
+        hasMp3Ref.current = false;
+      });
+
     const pauseAll = () => {
       audioRef.current?.pause();
       if (timerRef.current) {
@@ -70,10 +81,13 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
         .webkitAudioContext;
     if (!AudioCtx) return;
 
+    stopSynth();
     const ctx = new AudioCtx();
     ctxRef.current = ctx;
+    if (ctx.state === "suspended") {
+      ctx.resume().catch(() => undefined);
+    }
 
-    // Gentle pentatonic sakura-inspired arpeggio chords
     const chords = [
       [523.25, 659.25, 783.99, 987.77], // Cmaj7
       [440.0, 523.25, 659.25, 783.99], // Am7
@@ -84,7 +98,10 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
 
     const playArpeggio = () => {
       if (!ctxRef.current) return;
-      const base = ctx.currentTime;
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(() => undefined);
+      }
+      const base = ctx.currentTime + 0.02;
       const notes = chords[step % chords.length];
       step += 1;
 
@@ -110,36 +127,36 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
     timerRef.current = window.setInterval(playArpeggio, 3400);
   };
 
-  const startPlayback = async () => {
+  const startPlaybackSync = () => {
     if (playing) return;
-    try {
-      const check = await fetch("/music.mp3", { method: "HEAD" });
-      if (check.ok && audioRef.current) {
-        await audioRef.current.play();
-        setPlaying(true);
-        return;
-      }
-    } catch {
-      // Fallback to gentle music-box synth
+    if (hasMp3Ref.current && audioRef.current) {
+      audioRef.current
+        .play()
+        .then(() => setPlaying(true))
+        .catch(() => {
+          startMusicBoxSynth();
+          setPlaying(true);
+        });
+      return;
     }
     startMusicBoxSynth();
     setPlaying(true);
   };
 
-  const toggleAudio = async () => {
+  const toggleAudio = () => {
     if (playing) {
       audioRef.current?.pause();
       stopSynth();
       setPlaying(false);
       return;
     }
-    await startPlayback();
+    startPlaybackSync();
   };
 
   useImperativeHandle(ref, () => ({
     startIfPaused: () => {
       if (!playing) {
-        void startPlayback();
+        startPlaybackSync();
       }
     },
     pauseIfPlaying: () => {

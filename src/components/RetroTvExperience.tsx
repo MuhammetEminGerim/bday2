@@ -55,9 +55,10 @@ export function RetroTvExperience({
   const [poweredOn, setPoweredOn] = useState(false);
   const [channel, setChannel] = useState<ChannelId>(1);
   const [switching, setSwitching] = useState(false);
-  const [hasVideoFile, setHasVideoFile] = useState<boolean | null>(null);
+  const [hasVideoFile, setHasVideoFile] = useState<boolean>(true);
   const [videoMuted, setVideoMuted] = useState(false);
   const [videoEnded, setVideoEnded] = useState(false);
+  const [videoNeedsTap, setVideoNeedsTap] = useState(false);
 
   const [donation, setDonation] = useState<DonationRecord | null>(
     initialDonation
@@ -160,6 +161,27 @@ export function RetroTvExperience({
     };
   }, []);
 
+  const startNewsVideoSync = () => {
+    const v = videoRef.current;
+    if (!v || !hasVideoFile) return;
+    setVideoEnded(false);
+    v.muted = videoMuted;
+    v.playbackRate = 0.88;
+    try {
+      v.currentTime = 0;
+    } catch {
+      // Ignore if metadata hasn't finished loading yet on slow mobile connection
+    }
+    const p = v.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        setVideoNeedsTap(false);
+      }).catch(() => {
+        setVideoNeedsTap(true);
+      });
+    }
+  };
+
   const triggerStatic = (nextChannel: ChannelId) => {
     if (switchTimerRef.current) window.clearTimeout(switchTimerRef.current);
     setSwitching(true);
@@ -172,18 +194,21 @@ export function RetroTvExperience({
       reportVisit(`CH ${chMeta.code} ${chMeta.shortLabel}`);
     }
 
-    switchTimerRef.current = window.setTimeout(() => {
-      setSwitching(false);
-      if (nextChannel === 1) {
-        audioRef.current?.pauseIfPlaying();
-        if (videoRef.current) {
-          videoRef.current.playbackRate = 0.88;
-          videoRef.current.currentTime = 0;
-          videoRef.current.play().catch(() => undefined);
-        }
-      } else if (nextChannel === 2) {
+    // Trigger media playback SYNCHRONOUSLY inside tap handler for iOS Safari
+    if (nextChannel === 1) {
+      audioRef.current?.pauseIfPlaying();
+      startNewsVideoSync();
+    } else {
+      if (videoRef.current) {
+        videoRef.current.pause();
+      }
+      if (nextChannel === 2) {
         audioRef.current?.startIfPaused();
       }
+    }
+
+    switchTimerRef.current = window.setTimeout(() => {
+      setSwitching(false);
     }, 260);
   };
 
@@ -194,6 +219,7 @@ export function RetroTvExperience({
       triggerStatic(1);
     } else {
       playChannelSwitchSound(120);
+      if (videoRef.current) videoRef.current.pause();
       audioRef.current?.pauseIfPlaying();
       setPoweredOn(false);
     }
@@ -216,11 +242,7 @@ export function RetroTvExperience({
   };
 
   const handleReplayVideo = () => {
-    if (!videoRef.current) return;
-    setVideoEnded(false);
-    videoRef.current.playbackRate = 0.88;
-    videoRef.current.currentTime = 0;
-    videoRef.current.play().catch(() => undefined);
+    startNewsVideoSync();
   };
 
   const knobRotation = (channel - 1) * 42 - 63;
@@ -328,7 +350,7 @@ export function RetroTvExperience({
 
                 {/* Standby screen */}
                 {!poweredOn && (
-                  <div className="crt-vignette relative flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,#2d2529_0%,#181417_80%)] px-6 py-10 text-center text-[#f5ede4]">
+                  <div className="crt-vignette relative z-20 flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_center,#2d2529_0%,#181417_80%)] px-6 py-10 text-center text-[#f5ede4]">
                     <div className="crt-scanlines pointer-events-none absolute inset-0 opacity-60" />
                     <p className="relative text-xs tracking-[0.24em] text-[#d9b89c] uppercase">
                       PTK TV · 25.12.2004 — 2026
@@ -350,138 +372,154 @@ export function RetroTvExperience({
                   </div>
                 )}
 
-                {/* CH 01: 25 Aralık 2004 Ana Haber */}
-                {poweredOn && channel === 1 && (
-                  <div className="relative h-full w-full overflow-hidden bg-[#121015]">
-                    {hasVideoFile ? (
-                      <video
-                        ref={videoRef}
-                        src="/haber-2004.mp4"
-                        autoPlay
-                        playsInline
-                        muted={videoMuted}
-                        onLoadedMetadata={(e) => {
-                          e.currentTarget.playbackRate = 0.88;
-                        }}
-                        onPlay={(e) => {
-                          e.currentTarget.playbackRate = 0.88;
-                        }}
-                        onEnded={() => {
-                          setVideoEnded(true);
-                          reportVisit("Haberi bitirdi");
-                        }}
-                        onError={() => setHasVideoFile(false)}
-                        className="crt-flicker h-full w-full object-cover contrast-[1.12] saturate-[0.82] sepia-[0.16] brightness-[0.95]"
-                      />
-                    ) : (
-                      /* Nostalgic 2004 broadcast preview slate until public/haber-2004.mp4 is dropped in */
-                      <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_30%_30%,#273252_0%,#151a2e_68%,#0d101c_100%)] px-4 pb-12 pt-12 text-center text-[#f7f0e8]">
-                        <div className="relative mx-auto flex max-w-md flex-col items-center gap-2">
-                          <div className="overflow-hidden rounded-lg border-2 border-[#e5c8a0]/60 bg-white/95 p-1 shadow-xl">
-                            <Image
-                              src="/archive-2025.jpg"
-                              alt="25 Aralık 2004 Ana Haber Önizleme"
-                              width={200}
-                              height={140}
-                              className="h-auto w-[125px] rounded sm:w-[175px]"
-                            />
-                          </div>
-                          <p className="font-serif text-base italic text-[#ffe8cc] sm:text-xl">
-                            &ldquo;Dünyanın en güzel kızı bugün doğdu...&rdquo;
-                          </p>
-                          <p className="rounded-full border border-white/15 bg-black/35 px-2.5 py-0.5 text-[10px] text-[#d4c9be] sm:text-[11px]">
-                            Flow videonu{" "}
-                            <code className="text-[#f4c694]">
-                              public/haber-2004.mp4
-                            </code>{" "}
-                            olarak eklediğinde burada otomatik oynar
-                          </p>
+                {/* CH 01: Always kept out of display:none so iOS Safari allows synchronous play() on first tap */}
+                <div
+                  aria-hidden={!(poweredOn && channel === 1)}
+                  className={
+                    poweredOn && channel === 1
+                      ? "relative z-10 h-full w-full overflow-hidden bg-[#121015]"
+                      : "pointer-events-none absolute inset-0 z-0 h-full w-full overflow-hidden opacity-0"
+                  }
+                >
+                  {hasVideoFile ? (
+                    <video
+                      ref={videoRef}
+                      src="/haber-2004.mp4"
+                      preload="auto"
+                      playsInline
+                      disablePictureInPicture
+                      muted={videoMuted}
+                      onLoadedMetadata={(e) => {
+                        e.currentTarget.playbackRate = 0.88;
+                      }}
+                      onPlay={(e) => {
+                        e.currentTarget.playbackRate = 0.88;
+                        setVideoNeedsTap(false);
+                      }}
+                      onEnded={() => {
+                        setVideoEnded(true);
+                        reportVisit("Haberi bitirdi");
+                      }}
+                      onError={() => setHasVideoFile(false)}
+                      className="crt-flicker h-full w-full object-cover contrast-[1.12] saturate-[0.82] sepia-[0.16] brightness-[0.95]"
+                    />
+                  ) : (
+                    /* Nostalgic 2004 broadcast preview slate until public/haber-2004.mp4 is dropped in */
+                    <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(circle_at_30%_30%,#273252_0%,#151a2e_68%,#0d101c_100%)] px-4 pb-12 pt-12 text-center text-[#f7f0e8]">
+                      <div className="relative mx-auto flex max-w-md flex-col items-center gap-2">
+                        <div className="overflow-hidden rounded-lg border-2 border-[#e5c8a0]/60 bg-white/95 p-1 shadow-xl">
+                          <Image
+                            src="/archive-2025.jpg"
+                            alt="25 Aralık 2004 Ana Haber Önizleme"
+                            width={200}
+                            height={140}
+                            className="h-auto w-[125px] rounded sm:w-[175px]"
+                          />
                         </div>
-                      </div>
-                    )}
-
-                    {/* Top-right authentic 2004 TRT 1 broadcast logo */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 top-3 z-10 select-none opacity-85"
-                    >
-                      <Image
-                        src="/trt1-2004.png"
-                        alt=""
-                        width={96}
-                        height={44}
-                        className="h-auto w-[56px] saturate-[0.88] brightness-[0.96] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] sm:w-[68px]"
-                      />
-                    </div>
-
-                    {/* Replay / next overlay when video finishes */}
-                    {hasVideoFile && videoEnded && (
-                      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/55 p-4 backdrop-blur-[2px]">
-                        <p className="font-serif text-2xl italic text-[#fff8f0]">
-                          İyi ki doğdun, Petek.
+                        <p className="font-serif text-base italic text-[#ffe8cc] sm:text-xl">
+                          &ldquo;Dünyanın en güzel kızı bugün doğdu...&rdquo;
                         </p>
-                        <div className="flex flex-wrap items-center justify-center gap-3">
-                          <button
-                            type="button"
-                            onClick={handleReplayVideo}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-medium text-white hover:bg-white/25"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5" />
-                            <span>Tekrar izle</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleChannelClick(2)}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#b85d76] px-5 py-2 text-xs font-medium text-white hover:opacity-95"
-                          >
-                            <Play className="h-3.5 w-3.5 fill-current" />
-                            <span>Kanal 2: Mektubun</span>
-                          </button>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Authentic 2004 Slim Lower-Third News Bar with Compact Date & Time */}
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-7 items-center overflow-hidden border-t border-white/15 bg-[#111726]/88 text-[11px] shadow-[0_-4px_12px_rgba(0,0,0,0.45)]">
-                      <span className="flex h-full shrink-0 items-center gap-1 border-r border-white/15 bg-[#1b294d]/95 px-2 font-sans text-[10px] font-semibold tracking-tight text-[#f5efe6] tabular-nums">
-                        <span>25.12.04</span>
-                        <span className="text-white/45">·</span>
-                        <span>20:00</span>
-                      </span>
-                      <div className="relative min-w-0 flex-1 overflow-hidden">
-                        <div className="tv-ticker-track whitespace-nowrap font-medium tracking-wide text-[#f0eae2]">
-                          <span className="pr-8">{TICKER_TEXT}</span>
-                          <span className="pr-8">{TICKER_TEXT}</span>
-                        </div>
                       </div>
                     </div>
+                  )}
 
-                    {/* Authentic CRT effects: scanlines + RGB grille, analog grain, rolling refresh bar, curved glass sheen */}
-                    <div className="crt-grain pointer-events-none absolute inset-0 z-10" />
-                    <div className="crt-roll-bar pointer-events-none absolute inset-x-0 top-0 z-10 h-20" />
-                    <div className="crt-scanlines crt-vignette crt-glass-sheen pointer-events-none absolute inset-0 z-10" />
+                  {/* Top-right authentic 2004 TRT 1 broadcast logo */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-3.5 top-3 z-10 select-none opacity-85"
+                  >
+                    <Image
+                      src="/trt1-2004.png"
+                      alt=""
+                      width={96}
+                      height={44}
+                      className="h-auto w-[56px] saturate-[0.88] brightness-[0.96] drop-shadow-[0_1px_2px_rgba(0,0,0,0.65)] sm:w-[68px]"
+                    />
                   </div>
-                )}
+
+                  {/* Fallback tap-to-play button if iOS Low Power Mode ever pauses autoplay */}
+                  {hasVideoFile && videoNeedsTap && !videoEnded && !switching && (
+                    <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/35 backdrop-blur-[1px]">
+                      <button
+                        type="button"
+                        onClick={startNewsVideoSync}
+                        className="inline-flex items-center gap-2 rounded-full bg-[#b85d76] px-5 py-2.5 text-xs font-medium text-white shadow-lg transition-transform hover:scale-105"
+                      >
+                        <Play className="h-4 w-4 fill-current" />
+                        <span>Haberi Başlat</span>
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Replay / next overlay when video finishes */}
+                  {hasVideoFile && videoEnded && (
+                    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-black/55 p-4 backdrop-blur-[2px]">
+                      <p className="font-serif text-2xl italic text-[#fff8f0]">
+                        İyi ki doğdun, Petek.
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          onClick={handleReplayVideo}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-4 py-2 text-xs font-medium text-white hover:bg-white/25"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          <span>Tekrar izle</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleChannelClick(2)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#b85d76] px-5 py-2 text-xs font-medium text-white hover:opacity-95"
+                        >
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                          <span>Kanal 2: Mektubun</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Authentic 2004 Slim Lower-Third News Bar with Compact Date & Time */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex h-7 items-center overflow-hidden border-t border-white/15 bg-[#111726]/88 text-[11px] shadow-[0_-4px_12px_rgba(0,0,0,0.45)]">
+                    <span className="flex h-full shrink-0 items-center gap-1 border-r border-white/15 bg-[#1b294d]/95 px-2 font-sans text-[10px] font-semibold tracking-tight text-[#f5efe6] tabular-nums">
+                      <span>25.12.04</span>
+                      <span className="text-white/45">·</span>
+                      <span>20:00</span>
+                    </span>
+                    <div className="relative min-w-0 flex-1 overflow-hidden">
+                      <div className="tv-ticker-track whitespace-nowrap font-medium tracking-wide text-[#f0eae2]">
+                        <span className="pr-8">{TICKER_TEXT}</span>
+                        <span className="pr-8">{TICKER_TEXT}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Authentic CRT effects: scanlines + RGB grille, analog grain, rolling refresh bar, curved glass sheen */}
+                  <div className="crt-grain pointer-events-none absolute inset-0 z-10" />
+                  <div className="crt-roll-bar pointer-events-none absolute inset-x-0 top-0 z-10 h-20" />
+                  <div className="crt-scanlines crt-vignette crt-glass-sheen pointer-events-none absolute inset-0 z-10" />
+                </div>
 
                 {/* CH 02: Mektup */}
                 {poweredOn && channel === 2 && (
-                  <LetterChannel
-                    onNext={() => handleChannelClick(3)}
-                  />
+                  <div className="relative z-10 h-full w-full">
+                    <LetterChannel onNext={() => handleChannelClick(3)} />
+                  </div>
                 )}
 
-                {/* CH 03: Bağış Seçimi + Sertifika */}
+                {/* CH 03: Ufak Bir İz */}
                 {poweredOn && channel === 3 && (
-                  <GiftChannel
-                    donation={donation}
-                    onChosen={(d) => setDonation(d)}
-                    onNext={() => handleChannelClick(4)}
-                  />
+                  <div className="relative z-10 h-full w-full">
+                    <GiftChannel
+                      donation={donation}
+                      onChosen={(d) => setDonation(d)}
+                      onNext={() => handleChannelClick(4)}
+                    />
+                  </div>
                 )}
 
                 {/* CH 04: 2027 Zaman Kapsülü */}
                 {poweredOn && channel === 4 && (
-                  <div className="stage-in relative h-full w-full bg-[#fdf9f6] p-5 sm:p-8">
+                  <div className="stage-in relative z-10 h-full w-full bg-[#fdf9f6] p-5 sm:p-8">
                     <div className="mb-4 flex items-center justify-between border-b border-[#eedee2] pb-3">
                       <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
                         CH 04 · 2027 Kaydı
@@ -1066,7 +1104,7 @@ function GiftChannel({
           value={noteFromHer}
           onChange={(e) => setNoteFromHer(e.target.value)}
           placeholder="İstersen ufak bir not bırakabilirsin..."
-          className="flex-1 rounded-xl border border-[#e5cfd5] bg-[#fffdfb] px-3.5 py-2.5 text-xs text-[#2e2026] placeholder:text-[#a28b93] focus:border-[#b85d76] focus:outline-none"
+          className="flex-1 rounded-xl border border-[#e5cfd5] bg-[#fffdfb] px-3.5 py-2.5 text-base text-[#2e2026] placeholder:text-[#a28b93] focus:border-[#b85d76] focus:outline-none sm:text-xs"
         />
         <button
           type="button"

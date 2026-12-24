@@ -129,7 +129,7 @@ export function TimeCapsuleSection({
           value={wishText}
           onChange={(e) => setWishText(e.target.value)}
           placeholder="Sevgili 23 yaşındaki ben..."
-          className="w-full rounded-xl border border-[#e5cfd5] bg-[#fdf9f6] p-4 text-sm text-[#2e2026] placeholder:text-[#a28b93] focus:border-[#b85d76] focus:outline-none leading-relaxed"
+          className="w-full rounded-xl border border-[#e5cfd5] bg-[#fdf9f6] p-4 text-base text-[#2e2026] placeholder:text-[#a28b93] focus:border-[#b85d76] focus:outline-none leading-relaxed sm:text-sm"
         />
         <span className="mt-1.5 block text-right text-xs text-[#876d76] tabular-nums">
           {wishText.length} / 600
