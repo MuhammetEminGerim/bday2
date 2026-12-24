@@ -1,5 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import { get as blobGet, put as blobPut } from "@vercel/blob";
 
 export interface DonationRecord {
   causeId: string;
@@ -39,8 +40,15 @@ const DEFAULT_STATE: BirthdayAppState = {
 };
 
 const STATE_KEY = "petek_2026_birthday_state";
+const BLOB_PATH = "petek-2026-state.json";
 const LOCAL_DATA_DIR = path.join(process.cwd(), ".data");
 const LOCAL_STATE_FILE = path.join(LOCAL_DATA_DIR, "state.json");
+
+function hasVercelBlob(): boolean {
+  return Boolean(
+    process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID
+  );
+}
 
 function hasUpstash(): boolean {
   return Boolean(
@@ -53,6 +61,33 @@ function hasSupabase(): boolean {
     (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) &&
       process.env.SUPABASE_SERVICE_ROLE_KEY
   );
+}
+
+async function readVercelBlob(): Promise<BirthdayAppState> {
+  const result = await blobGet(BLOB_PATH, {
+    access: "private",
+    useCache: false,
+  });
+  if (!result || result.statusCode !== 200 || !result.stream) {
+    return structuredClone(DEFAULT_STATE);
+  }
+  const raw = await new Response(result.stream).text();
+  if (!raw) return structuredClone(DEFAULT_STATE);
+  const parsed = JSON.parse(raw) as Partial<BirthdayAppState>;
+  return {
+    donation: parsed.donation ?? null,
+    capsule: parsed.capsule ?? null,
+    events: Array.isArray(parsed.events) ? parsed.events : [],
+  };
+}
+
+async function writeVercelBlob(state: BirthdayAppState): Promise<void> {
+  await blobPut(BLOB_PATH, JSON.stringify(state), {
+    access: "private",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: "application/json",
+  });
 }
 
 async function readUpstash(): Promise<BirthdayAppState> {
@@ -151,6 +186,7 @@ async function writeLocal(state: BirthdayAppState): Promise<void> {
 }
 
 export async function getAppState(): Promise<BirthdayAppState> {
+  if (hasVercelBlob()) return readVercelBlob();
   if (hasUpstash()) return readUpstash();
   if (hasSupabase()) return readSupabase();
   return readLocal();
@@ -161,12 +197,14 @@ export async function saveAppState(state: BirthdayAppState): Promise<void> {
     ...state,
     events: state.events.slice(-40),
   };
+  if (hasVercelBlob()) return writeVercelBlob(trimmed);
   if (hasUpstash()) return writeUpstash(trimmed);
   if (hasSupabase()) return writeSupabase(trimmed);
   return writeLocal(trimmed);
 }
 
-export function getStorageMode(): "upstash" | "supabase" | "local" {
+export function getStorageMode(): "blob" | "upstash" | "supabase" | "local" {
+  if (hasVercelBlob()) return "blob";
   if (hasUpstash()) return "upstash";
   if (hasSupabase()) return "supabase";
   return "local";

@@ -13,7 +13,7 @@ import type { BirthdayAppState } from "@/lib/storage";
 
 interface AdminPayload {
   state: BirthdayAppState;
-  storageMode: "upstash" | "supabase" | "local";
+  storageMode: "blob" | "upstash" | "supabase" | "local";
   notificationsConfigured: boolean;
 }
 
