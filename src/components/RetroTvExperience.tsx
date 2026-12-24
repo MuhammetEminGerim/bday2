@@ -830,15 +830,15 @@ function GiftChannel({
 
             <p className="mx-auto max-w-md text-sm leading-relaxed text-[#6c545d]">
               {fulfilled
-                ? "Bağışın senin adına tamamlandı. Kurumun gerçek belgesi aşağıda."
-                : "Seçimin bana ulaştı. Bağışı senin adına en kısa sürede tamamlayıp gerçek sertifikanı buraya ekleyeceğim."}
+                ? "Senin adına tamamlandı. Kurumun hatıra belgesi aşağıda."
+                : "Seçimin bana ulaştı. En kısa sürede senin adına tamamlayıp hatırasını buraya bırakacağım."}
             </p>
 
             {/* Clean two-step real status indicator */}
             <div className="mx-auto flex max-w-sm items-center justify-center gap-3 pt-1 text-[11px]">
               <span className="inline-flex items-center gap-1 font-medium text-[#487a60]">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                <span>Seçimin kaydedildi</span>
+                <span>Seçimin ulaştı</span>
               </span>
               <span className="h-px w-6 bg-[#e5cfd5]" />
               <span
@@ -853,7 +853,7 @@ function GiftChannel({
                 ) : (
                   <Clock className="h-3.5 w-3.5" />
                 )}
-                <span>Belge eklenecek</span>
+                <span>Hatırası eklenecek</span>
               </span>
             </div>
 
@@ -915,9 +915,10 @@ function GiftChannel({
         <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
           CH 03 · Senin Adına Bir İyilik
         </span>
-        <p className="mt-1 text-sm text-[#6c545d]">
-          Bu sene hediyenin nereye gideceğini sen seç; ben adına tamamlayıp
-          belgesini buraya ekleyeceğim.
+        <p className="mt-1.5 text-sm leading-relaxed text-[#6c545d]">
+          Bu sene elinde duracak bir şey almak yerine, senin adınla bir yerlerde
+          ufak da olsa güzel bir iz kalsın istedim. Hangisi içine daha çok
+          sinerse onu seçebilirsin.
         </p>
       </div>
 
@@ -992,7 +993,7 @@ function GiftChannel({
           maxLength={240}
           value={noteFromHer}
           onChange={(e) => setNoteFromHer(e.target.value)}
-          placeholder="İstersen küçük bir not ekle (isteğe bağlı)..."
+          placeholder="İstersen ufak bir not bırakabilirsin..."
           className="flex-1 rounded-xl border border-[#e5cfd5] bg-[#fffdfb] px-3.5 py-2.5 text-xs text-[#2e2026] placeholder:text-[#a28b93] focus:border-[#b85d76] focus:outline-none"
         />
         <button
@@ -1001,7 +1002,7 @@ function GiftChannel({
           onClick={confirm}
           className="inline-flex shrink-0 items-center justify-center rounded-full bg-[#b85d76] px-5 py-2.5 text-xs font-medium text-[#fffdfb] transition-opacity hover:opacity-95 disabled:opacity-45"
         >
-          {submitting ? "Kaydediliyor..." : "Bunu seçiyorum"}
+          {submitting ? "Kaydediliyor..." : "Bunu seçtim"}
         </button>
       </div>
 
