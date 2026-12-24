@@ -100,21 +100,21 @@ export function TimeCapsuleSection({
   return (
     <form
       onSubmit={handleSeal}
-      className="relative rounded-2xl border border-[#ead9dd] bg-[#fffdfb] p-6 md:p-9 shadow-sm space-y-5"
+      className="relative rounded-2xl border border-[#ead9dd] bg-[#fffdfb] p-4 sm:p-8 shadow-sm space-y-4 sm:space-y-5"
     >
-      <span className="pointer-events-none absolute left-4 top-4 h-5 w-5 border-l border-t border-[#e5c2cc]" />
-      <span className="pointer-events-none absolute right-4 top-4 h-5 w-5 border-r border-t border-[#e5c2cc]" />
-      <span className="pointer-events-none absolute bottom-4 left-4 h-5 w-5 border-b border-l border-[#e5c2cc]" />
-      <span className="pointer-events-none absolute bottom-4 right-4 h-5 w-5 border-b border-r border-[#e5c2cc]" />
+      <span className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 border-l border-t border-[#e5c2cc] sm:left-4 sm:top-4 sm:h-5 sm:w-5" />
+      <span className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 border-r border-t border-[#e5c2cc] sm:right-4 sm:top-4 sm:h-5 sm:w-5" />
+      <span className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 border-b border-l border-[#e5c2cc] sm:bottom-4 sm:left-4 sm:h-5 sm:w-5" />
+      <span className="pointer-events-none absolute bottom-3.5 right-3.5 h-4 w-4 border-b border-r border-[#e5c2cc] sm:bottom-4 sm:right-4 sm:h-5 sm:w-5" />
 
       <div>
         <label
           htmlFor="capsule-wish"
-          className="block font-serif text-2xl text-[#2e2026]"
+          className="block font-serif text-xl text-[#2e2026] sm:text-2xl"
         >
           Seneye Bugüne Küçük Bir Not
         </label>
-        <p className="mt-1.5 text-sm text-[#6c545d]">
+        <p className="mt-1 text-[13px] leading-relaxed text-[#6c545d] sm:mt-1.5 sm:text-sm">
           Kendine ufak bir dilek, bir hatırlatma ya da sadece bugün içinden
           geçen bir cümle yazabilirsin.
         </p>

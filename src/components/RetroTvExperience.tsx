@@ -38,7 +38,7 @@ const CHANNELS: Array<{
 }> = [
   { id: 1, code: "01", label: "2004 Haber", shortLabel: "Haber" },
   { id: 2, code: "02", label: "Mektup", shortLabel: "Mektup" },
-  { id: 3, code: "03", label: "Ufak Bir İz", shortLabel: "İyilik" },
+  { id: 3, code: "03", label: "Ufak Bir İz", shortLabel: "Ufak Bir İz" },
   { id: 4, code: "04", label: "2027 Notu", shortLabel: "2027" },
 ];
 
@@ -304,7 +304,7 @@ export function RetroTvExperience({
                   role="tab"
                   aria-selected={active}
                   onClick={() => handleChannelClick(ch.id)}
-                  className={`flex flex-col items-center justify-center rounded-xl border px-1.5 py-2 text-center transition-colors ${
+                  className={`flex flex-col items-center justify-center rounded-xl border px-1 py-2 text-center transition-colors ${
                     active
                       ? "border-[#b85d76] bg-[#b85d76] text-[#fffdfb] shadow-xs"
                       : "border-[#d4bfa9] bg-[#f8f1e8]/95 text-[#55423d] hover:border-[#b85d76]/60"
@@ -317,7 +317,7 @@ export function RetroTvExperience({
                   >
                     {ch.code}
                   </span>
-                  <span className="mt-1 text-[11px] font-medium leading-none">
+                  <span className="mt-1 whitespace-nowrap text-[10.5px] font-medium leading-none tracking-tight sm:text-xs">
                     {ch.shortLabel}
                   </span>
                 </button>
@@ -519,10 +519,10 @@ export function RetroTvExperience({
 
                 {/* CH 04: 2027 Zaman Kapsülü */}
                 {poweredOn && channel === 4 && (
-                  <div className="stage-in relative z-10 h-full w-full bg-[#fdf9f6] p-5 sm:p-8">
-                    <div className="mb-4 flex items-center justify-between border-b border-[#eedee2] pb-3">
+                  <div className="stage-in relative z-10 h-full w-full bg-[#fdf9f6] p-4 sm:p-8">
+                    <div className="mb-3.5 flex items-center justify-between border-b border-[#eedee2] pb-2.5 sm:mb-4 sm:pb-3">
                       <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
-                        CH 04 · 2027 Kaydı
+                        CH 04 · 2027 Notu
                       </span>
                       <span className="text-xs text-[#876d76]">
                         Seneye bugün açılacak
@@ -752,31 +752,31 @@ function LetterChannel({ onNext }: { onNext: () => void }) {
   return (
     <div
       onClick={() => setTyped(total)}
-      className="stage-in relative flex h-full w-full cursor-default flex-col justify-between bg-[#fffdfb] p-6 text-left sm:p-9"
+      className="stage-in relative flex h-full w-full cursor-default flex-col justify-between bg-[#fffdfb] p-4 text-left sm:p-9"
     >
       <div>
-        <div className="mb-5 flex items-center justify-between gap-2 border-b border-[#f0e2e6] pb-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#f0e2e6] pb-2.5 sm:mb-5 sm:pb-3">
           <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
             CH 02 · Özel Mektup
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <span className="inline-flex items-center gap-1 text-[11px] text-[#b85d76]">
               <Music className="h-3 w-3" />
               <span>Müzik eşliğinde</span>
             </span>
             {!done && (
-              <span className="text-[11px] text-[#9b848c]">
+              <span className="hidden text-[11px] text-[#9b848c] sm:inline">
                 Hızlandırmak için dokun
               </span>
             )}
           </div>
         </div>
 
-        <h2 className="font-serif text-3xl text-[#b85d76]">
+        <h2 className="font-serif text-2xl text-[#b85d76] sm:text-3xl">
           Sevgili {BIRTHDAY_CONFIG.recipientHonorific},
         </h2>
 
-        <div className="mt-4 min-h-[13rem] space-y-3.5 font-serif text-lg leading-relaxed text-[#3d2d34] sm:text-xl">
+        <div className="mt-3.5 min-h-[11rem] space-y-3 font-serif text-[16.5px] leading-relaxed text-[#3d2d34] sm:mt-4 sm:min-h-[13rem] sm:space-y-3.5 sm:text-xl">
           {paragraphs.map((p, i) => {
             const shown = Math.max(0, Math.min(p.length, typed - starts[i]));
             if (shown === 0) return null;
@@ -833,7 +833,7 @@ function CauseIcon({
   kind: "tree" | "heart" | "book" | "paw";
   color: string;
 }) {
-  const cls = "h-5 w-5";
+  const cls = "h-4 w-4 sm:h-5 sm:w-5";
   if (kind === "tree") return <TreePine className={cls} style={{ color }} />;
   if (kind === "book") return <BookOpen className={cls} style={{ color }} />;
   if (kind === "paw") return <PawPrint className={cls} style={{ color }} />;
@@ -891,14 +891,19 @@ function GiftChannel({
     }
   };
 
+  const selectedCause = useMemo(
+    () => DONATION_CAUSES.find((c) => c.id === selectedId) ?? null,
+    [selectedId]
+  );
+
   if (donation && !editing) {
     const fulfilled = donation.status === "fulfilled";
     return (
-      <div className="stage-in flex h-full w-full flex-col justify-between bg-[#fdf9f6] p-6 sm:p-8">
+      <div className="stage-in flex h-full w-full flex-col justify-between bg-[#fdf9f6] p-4 sm:p-8">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eedee2] pb-3">
             <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
-              CH 03 · Senin Adına Bir İyilik
+              CH 03 · Ufak Bir İz
             </span>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6c545d]">
               {fulfilled ? (
@@ -1020,12 +1025,12 @@ function GiftChannel({
   }
 
   return (
-    <div className="stage-in h-full w-full space-y-5 bg-[#fdf9f6] p-5 sm:p-7">
-      <div className="border-b border-[#eedee2] pb-3">
+    <div className="stage-in h-full w-full space-y-3.5 bg-[#fdf9f6] p-4 sm:space-y-5 sm:p-7">
+      <div className="border-b border-[#eedee2] pb-2.5 sm:pb-3">
         <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
-          CH 03 · Senin Adına Bir İyilik
+          CH 03 · Ufak Bir İz
         </span>
-        <p className="mt-1.5 text-sm leading-relaxed text-[#6c545d]">
+        <p className="mt-1.5 text-[13px] leading-relaxed text-[#6c545d] sm:text-sm">
           Bir hediye kabul etmeyeceğini tahmin ettiğim için, yeni yaşın
           vesilesiyle senin adına ufak bir iyilik yapmak istedim. Hangisi içine
           sinerse seçebilirsin.
@@ -1035,7 +1040,7 @@ function GiftChannel({
       <div
         role="radiogroup"
         aria-label="Bağış seçenekleri"
-        className="grid gap-3.5 sm:grid-cols-2"
+        className="grid grid-cols-2 gap-2.5 sm:gap-3.5"
       >
         {DONATION_CAUSES.map((cause) => {
           const active = selectedId === cause.id;
@@ -1050,21 +1055,23 @@ function GiftChannel({
               role="radio"
               aria-checked={active}
               onClick={() => setSelectedId(cause.id)}
-              className={`group relative overflow-hidden rounded-2xl border p-4 text-left transition-[transform,border-color,box-shadow,background-color] duration-200 ${
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-3 text-left transition-[transform,border-color,box-shadow,background-color] duration-200 sm:p-4 ${
                 active
                   ? "-translate-y-0.5 border-[#b85d76] bg-[#fff8fa] shadow-[0_12px_26px_-16px_rgba(184,93,118,0.55)]"
                   : "border-[#ead9dd] bg-[#fffdfb] hover:-translate-y-0.5 hover:border-[#d8b3bf] hover:shadow-xs"
               }`}
             >
-              <div className="flex items-start gap-3">
+              {/* Mobile compact tile header; Desktop horizontal layout */}
+              <div className="flex items-start justify-between gap-2 sm:justify-start sm:gap-3">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10"
                   style={{ backgroundColor: visual.bg }}
                 >
                   <CauseIcon kind={visual.icon} color={cause.accentColor} />
                 </div>
 
-                <div className="min-w-0 flex-1">
+                {/* Desktop org + title + check */}
+                <div className="hidden min-w-0 flex-1 sm:block">
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className="text-[11px] font-semibold tracking-wide"
@@ -1087,9 +1094,35 @@ function GiftChannel({
                     {cause.title}
                   </span>
                 </div>
+
+                {/* Mobile radio indicator */}
+                <span
+                  aria-hidden="true"
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors sm:hidden ${
+                    active
+                      ? "border-[#b85d76] bg-[#b85d76] text-white"
+                      : "border-[#dcc5cc] bg-transparent"
+                  }`}
+                >
+                  {active && <Heart className="h-2.5 w-2.5 fill-current" />}
+                </span>
               </div>
 
-              <p className="mt-2.5 border-t border-dashed border-[#efe0e4] pt-2.5 text-xs leading-relaxed text-[#6c545d]">
+              {/* Mobile org + title below icon */}
+              <div className="mt-2.5 sm:hidden">
+                <span
+                  className="block text-[10px] font-semibold tracking-wide"
+                  style={{ color: cause.accentColor }}
+                >
+                  {cause.organization}
+                </span>
+                <span className="mt-0.5 block font-serif text-[15px] leading-snug text-[#2e2026]">
+                  {cause.title}
+                </span>
+              </div>
+
+              {/* Desktop inline description */}
+              <p className="mt-2.5 hidden border-t border-dashed border-[#efe0e4] pt-2.5 text-xs leading-relaxed text-[#6c545d] sm:block">
                 {cause.description}
               </p>
             </button>
@@ -1097,7 +1130,20 @@ function GiftChannel({
         })}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      {/* Mobile full-width description preview for the selected card */}
+      {selectedCause && (
+        <div className="rounded-xl border border-[#ebd7dd] bg-[#fffdfb] px-3.5 py-2.5 text-xs leading-relaxed text-[#5c454e] sm:hidden">
+          <span
+            className="font-semibold"
+            style={{ color: selectedCause.accentColor }}
+          >
+            {selectedCause.organization}:{" "}
+          </span>
+          <span>{selectedCause.description}</span>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3">
         <input
           type="text"
           maxLength={240}

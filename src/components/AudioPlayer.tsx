@@ -175,7 +175,7 @@ export const AudioPlayer = forwardRef<AudioPlayerHandle>(function AudioPlayer(
     <div className="flex items-center">
       <audio
         ref={audioRef}
-        src="/music.mp3"
+        src="/music.mp3?v=2"
         loop
         preload="auto"
         onPlay={() => setPlaying(true)}
