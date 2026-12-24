@@ -30,10 +30,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/sakura-hero.jpg",
-        width: 1440,
-        height: 810,
-        alt: "25 Aralık Özel Yayın",
+        url: "/og-cover.jpg",
+        width: 1200,
+        height: 630,
+        alt: "Petek Hanım'a · 25 Aralık Özel Yayın",
       },
     ],
   },
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Petek Hanım'a · 25 Aralık",
     description: "25 Aralık 2004 arşivinden özel bir yayın...",
-    images: ["/sakura-hero.jpg"],
+    images: ["/og-cover.jpg"],
   },
 };
 
