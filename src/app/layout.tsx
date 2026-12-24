@@ -17,11 +17,31 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://25aralik2004.vercel.app"),
   title: "25 Aralık 2026 · Petek Hanım",
   description: "25 Aralık 2004 arşivinden özel bir yayın.",
+  icons: {
+    icon: "/sakura-icon.svg",
+  },
   openGraph: {
     title: "Petek Hanım'a · 25 Aralık",
     description: "25 Aralık 2004 arşivinden özel bir yayın...",
+    url: "https://25aralik2004.vercel.app",
+    type: "website",
+    images: [
+      {
+        url: "/sakura-hero.jpg",
+        width: 1440,
+        height: 810,
+        alt: "25 Aralık Özel Yayın",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Petek Hanım'a · 25 Aralık",
+    description: "25 Aralık 2004 arşivinden özel bir yayın...",
+    images: ["/sakura-hero.jpg"],
   },
 };
 
