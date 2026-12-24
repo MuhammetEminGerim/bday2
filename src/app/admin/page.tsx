@@ -63,6 +63,28 @@ export default function AdminPage() {
     undefined
   );
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [ignoreThisDevice, setIgnoreThisDevice] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem("petek_ignore_owner_visits") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleIgnoreDevice = () => {
+    const next = !ignoreThisDevice;
+    setIgnoreThisDevice(next);
+    try {
+      if (next) {
+        window.localStorage.setItem("petek_ignore_owner_visits", "1");
+      } else {
+        window.localStorage.removeItem("petek_ignore_owner_visits");
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   const fetchAdminData = async (pw: string) => {
     setLoading(true);
@@ -234,21 +256,36 @@ export default function AdminPage() {
 
       {/* Visits & Active Time Spent */}
       <section className="rounded-2xl border border-[#ead9dd] bg-[#fffdfb] p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-serif text-2xl text-[#b85d76]">
             Ziyaretler ve Geçirilen Süre
           </h2>
-          {((state.visits && state.visits.length > 0) ||
-            state.events.length > 0) && (
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => runAction("reset_visits")}
-              className="inline-flex items-center gap-1.5 text-xs text-[#6c545d] hover:text-[#b84a5e]"
+              onClick={toggleIgnoreDevice}
+              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
+                ignoreThisDevice
+                  ? "border-[#487a60]/40 bg-[#eef7f2] text-[#487a60]"
+                  : "border-[#e5cfd5] bg-[#fdf9f6] text-[#6c545d] hover:border-[#b85d76]"
+              }`}
             >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Ziyaretleri temizle</span>
+              {ignoreThisDevice
+                ? "Bu cihaz gizli (loglanmıyor)"
+                : "Bu cihazı loglama"}
             </button>
-          )}
+            {((state.visits && state.visits.length > 0) ||
+              state.events.length > 0) && (
+              <button
+                type="button"
+                onClick={() => runAction("reset_visits")}
+                className="inline-flex items-center gap-1.5 text-xs text-[#6c545d] hover:text-[#b84a5e]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Ziyaretleri temizle</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {!state.visits || state.visits.length === 0 ? (
@@ -257,29 +294,47 @@ export default function AdminPage() {
           </p>
         ) : (
           <div className="space-y-3">
-            {[...state.visits].reverse().map((v) => (
-              <div
-                key={v.id}
-                className="rounded-xl border border-[#eedee2] bg-[#fdf9f6] p-4 space-y-2 text-sm"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-medium text-[#2e2026]">
-                    {v.device} ·{" "}
-                    <span className="text-[#b85d76] tabular-nums">
-                      {formatDuration(v.durationSeconds)}
+            {[...state.visits]
+              .sort(
+                (a, b) =>
+                  new Date(b.lastSeenAt).getTime() -
+                  new Date(a.lastSeenAt).getTime()
+              )
+              .map((v) => (
+                <div
+                  key={v.id}
+                  className="rounded-xl border border-[#eedee2] bg-[#fdf9f6] p-4 space-y-2 text-sm"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-medium text-[#2e2026]">
+                      {v.device}
+                      {v.city ? ` · ${v.city}` : ""}
+                      {v.ipMasked ? (
+                        <span className="ml-1.5 font-normal text-xs text-[#876d76] tabular-nums">
+                          ({v.ipMasked})
+                        </span>
+                      ) : null}
+                      {" · "}
+                      <span className="text-[#b85d76] tabular-nums">
+                        {formatDuration(v.durationSeconds)}
+                      </span>
+                      {v.visitCount && v.visitCount > 1 ? (
+                        <span className="ml-2 rounded-full bg-[#f5e3e8] px-2 py-0.5 text-[11px] font-medium text-[#b85d76] tabular-nums">
+                          {v.visitCount} giriş
+                        </span>
+                      ) : null}
                     </span>
-                  </span>
-                  <span className="text-xs text-[#876d76] tabular-nums">
-                    {new Date(v.startedAt).toLocaleString("tr-TR")}
-                  </span>
+                    <span className="text-xs text-[#876d76] tabular-nums">
+                      Son: {new Date(v.lastSeenAt).toLocaleString("tr-TR")}
+                    </span>
+                  </div>
+                  {v.steps.length > 0 && (
+                    <p className="text-xs text-[#6c545d]">
+                      Gezdikleri: {v.steps.join(" → ")}
+                    </p>
+                  )}
                 </div>
-                {v.steps.length > 0 && (
-                  <p className="text-xs text-[#6c545d]">
-                    Gezdikleri: {v.steps.join(" → ")}
-                  </p>
-                )}
-              </div>
-            ))}
+              ))}
           </div>
         )}
       </section>

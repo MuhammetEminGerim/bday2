@@ -28,6 +28,13 @@ export interface VisitSession {
   durationSeconds: number;
   device: string;
   steps: string[];
+  visitorKey?: string;
+  ipHash?: string;
+  ipMasked?: string;
+  city?: string;
+  visitCount?: number;
+  lastSessionId?: string;
+  lastSessionDuration?: number;
 }
 
 export interface VisitEvent {

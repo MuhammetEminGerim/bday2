@@ -72,6 +72,8 @@ export function RetroTvExperience({
   const audioRef = useRef<AudioPlayerHandle | null>(null);
   const switchTimerRef = useRef<number | null>(null);
   const sessionIdRef = useRef<string>("");
+  const visitorIdRef = useRef<string>("");
+  const ignoreTrackingRef = useRef<boolean>(false);
   const activeSecondsRef = useRef<number>(0);
   const visibleSinceRef = useRef<number | null>(null);
 
@@ -80,7 +82,7 @@ export function RetroTvExperience({
     useBeacon = false,
     type: "page_open" | "visit_ping" = "visit_ping"
   ) => {
-    if (!sessionIdRef.current) return;
+    if (!sessionIdRef.current || ignoreTrackingRef.current) return;
     const now = Date.now();
     if (visibleSinceRef.current !== null && !document.hidden) {
       activeSecondsRef.current += Math.max(
@@ -94,6 +96,7 @@ export function RetroTvExperience({
       type,
       detail: "Petek 25.12 TV sayfasını açtı",
       sessionId: sessionIdRef.current,
+      visitorId: visitorIdRef.current || undefined,
       durationSeconds: Math.round(activeSecondsRef.current),
       step,
     });
@@ -115,6 +118,22 @@ export function RetroTvExperience({
   };
 
   useEffect(() => {
+    try {
+      ignoreTrackingRef.current =
+        window.localStorage.getItem("petek_ignore_owner_visits") === "1";
+      let vid = window.localStorage.getItem("petek_vid") || "";
+      if (!vid) {
+        vid =
+          typeof crypto !== "undefined" && crypto.randomUUID
+            ? crypto.randomUUID().slice(0, 12)
+            : `u-${Date.now().toString(36)}`;
+        window.localStorage.setItem("petek_vid", vid);
+      }
+      visitorIdRef.current = vid;
+    } catch {
+      // Safari Private Mode may block localStorage; server-side IP grouping still works
+    }
+
     sessionIdRef.current =
       typeof crypto !== "undefined" && crypto.randomUUID
         ? crypto.randomUUID().slice(0, 12)

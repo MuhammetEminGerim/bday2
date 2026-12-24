@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { sendOwnerNotification } from "@/lib/notify";
 import { getAppState, saveAppState, VisitEvent } from "@/lib/storage";
@@ -19,12 +20,65 @@ function detectDevice(ua: string): string {
   return "Tarayıcı";
 }
 
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  return req.headers.get("x-real-ip")?.trim() || "";
+}
+
+function maskIp(ip: string): string | undefined {
+  if (!ip || ip === "::1" || ip === "127.0.0.1") return "Yerel";
+  if (ip.includes(".")) {
+    const parts = ip.split(".");
+    if (parts.length === 4) {
+      return `${parts[0]}.${parts[1]}.x.x`;
+    }
+  }
+  if (ip.includes(":")) {
+    const parts = ip.split(":").filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0]}:${parts[1]}:…`;
+    }
+  }
+  return undefined;
+}
+
+function getApproxCity(req: NextRequest): string | undefined {
+  const raw = req.headers.get("x-vercel-ip-city");
+  if (!raw) return undefined;
+  try {
+    const decoded = decodeURIComponent(raw).trim();
+    return decoded ? decoded.slice(0, 40) : undefined;
+  } catch {
+    return raw.trim().slice(0, 40) || undefined;
+  }
+}
+
+function buildVisitorKey(ip: string, visitorId: string, device: string): string {
+  if (visitorId) {
+    return `vid:${visitorId.slice(0, 24)}`;
+  }
+  if (ip) {
+    const hash = crypto
+      .createHash("sha256")
+      .update(`${ip}|${device}`)
+      .digest("hex")
+      .slice(0, 10);
+    return `ip:${hash}`;
+  }
+  return `dev:${device}`;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {
       type?: VisitEvent["type"] | "visit_ping";
       detail?: string;
       sessionId?: string;
+      visitorId?: string;
       durationSeconds?: number;
       step?: string;
     };
@@ -38,29 +92,67 @@ export async function POST(req: NextRequest) {
     const nowMs = Date.now();
     const nowIso = new Date(nowMs).toISOString();
 
-    // Update or create live visit session (duration + channels visited)
+    // Group live visit records by unique visitor (browser ID / IP) so repeated opens merge cleanly
     if (body.sessionId) {
-      const cleanId = body.sessionId.slice(0, 64);
+      const cleanSessionId = body.sessionId.slice(0, 64);
+      const cleanVisitorId = (body.visitorId || "").trim().slice(0, 32);
       const safeDuration = Math.max(
         0,
         Math.min(7200, Math.round(Number(body.durationSeconds) || 0))
       );
       const cleanStep = (body.step || "").trim().slice(0, 48);
-      const existing = state.visits.find((v) => v.id === cleanId);
+      const device = detectDevice(req.headers.get("user-agent") || "");
+      const clientIp = getClientIp(req);
+      const ipMasked = maskIp(clientIp);
+      const city = getApproxCity(req);
+      const visitorKey = buildVisitorKey(clientIp, cleanVisitorId, device);
+      const ipHashKey = clientIp ? buildVisitorKey(clientIp, "", device) : "";
+
+      const existing = state.visits.find(
+        (v) =>
+          v.id === cleanSessionId ||
+          v.lastSessionId === cleanSessionId ||
+          (v.visitorKey && v.visitorKey === visitorKey) ||
+          (ipHashKey && (v.visitorKey === ipHashKey || v.ipHash === ipHashKey))
+      );
 
       if (existing) {
         existing.lastSeenAt = nowIso;
-        existing.durationSeconds = Math.max(
-          existing.durationSeconds,
-          safeDuration
-        );
+        existing.visitorKey = existing.visitorKey || visitorKey;
+        if (ipHashKey) existing.ipHash = ipHashKey;
+        if (ipMasked) existing.ipMasked = ipMasked;
+        if (city) existing.city = city;
+
+        const sameSession =
+          existing.lastSessionId === cleanSessionId ||
+          existing.id === cleanSessionId;
+
+        if (sameSession) {
+          const prevSessionDur = existing.lastSessionDuration ?? existing.durationSeconds;
+          const delta = Math.max(0, safeDuration - prevSessionDur);
+          existing.durationSeconds += delta;
+          existing.lastSessionDuration = Math.max(prevSessionDur, safeDuration);
+          existing.lastSessionId = cleanSessionId;
+        } else {
+          existing.visitCount = (existing.visitCount ?? 1) + 1;
+          existing.lastSessionId = cleanSessionId;
+          existing.lastSessionDuration = safeDuration;
+          existing.durationSeconds += safeDuration;
+        }
+
         if (cleanStep && !existing.steps.includes(cleanStep)) {
           existing.steps.push(cleanStep);
         }
       } else {
-        const device = detectDevice(req.headers.get("user-agent") || "");
         state.visits.push({
-          id: cleanId,
+          id: cleanSessionId,
+          visitorKey,
+          ipHash: ipHashKey || undefined,
+          ipMasked,
+          city,
+          visitCount: 1,
+          lastSessionId: cleanSessionId,
+          lastSessionDuration: safeDuration,
           startedAt: nowIso,
           lastSeenAt: nowIso,
           durationSeconds: safeDuration,
