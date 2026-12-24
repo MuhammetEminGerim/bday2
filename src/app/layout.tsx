@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -36,6 +37,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-[#fdf9f6] font-sans text-[#2e2026] antialiased selection:bg-[#f2c6d4]/50 selection:text-[#2e2026]">
         {children}
+        <Analytics />
       </body>
     </html>
   );

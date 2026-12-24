@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^3.0.1",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.94.0",
