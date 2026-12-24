@@ -341,7 +341,7 @@ export function RetroTvExperience({
                 className={`relative w-full transition-[min-height] duration-300 ${
                   !poweredOn || channel === 1
                     ? "aspect-video min-h-[260px] sm:min-h-[380px]"
-                    : "flex min-h-[420px] flex-col"
+                    : "flex min-h-[260px] flex-col sm:min-h-[420px]"
                 }`}
               >
                 {/* Static snow flash between channels */}
@@ -781,53 +781,40 @@ function LetterChannel({ onNext }: { onNext: () => void }) {
           Sevgili {BIRTHDAY_CONFIG.recipientHonorific},
         </h2>
 
-        <div className="relative mt-3.5 font-serif text-[16.5px] leading-relaxed text-[#3d2d34] sm:mt-4 sm:text-xl">
-          {/* Reserve exact full height from the first character so there is no dark bottom gap or layout jump */}
-          <div
-            aria-hidden="true"
-            className="invisible select-none space-y-3 sm:space-y-3.5"
-          >
-            {paragraphs.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-          </div>
-          <div className="absolute inset-0 space-y-3 sm:space-y-3.5">
-            {paragraphs.map((p, i) => {
-              const shown = Math.max(0, Math.min(p.length, typed - starts[i]));
-              if (shown === 0) return null;
-              const isTypingHere = !done && shown < p.length;
-              return (
-                <p key={i}>
-                  {p.slice(0, shown)}
-                  {isTypingHere && (
-                    <span className="caret ml-0.5 text-[#b85d76]">|</span>
-                  )}
-                </p>
-              );
-            })}
-          </div>
+        <div className="mt-3.5 space-y-3 font-serif text-[16.5px] leading-relaxed text-[#3d2d34] sm:mt-4 sm:space-y-3.5 sm:text-xl">
+          {paragraphs.map((p, i) => {
+            const shown = Math.max(0, Math.min(p.length, typed - starts[i]));
+            if (shown === 0) return null;
+            const isTypingHere = !done && shown < p.length;
+            return (
+              <p key={i}>
+                {p.slice(0, shown)}
+                {isTypingHere && (
+                  <span className="caret ml-0.5 text-[#b85d76]">|</span>
+                )}
+              </p>
+            );
+          })}
         </div>
       </div>
 
-      <div
-        className={`mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#f0e2e6] pt-4 transition-opacity duration-500 ${
-          done ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
-      >
-        <span className="font-serif text-2xl italic text-[#b85d76]">
-          {BIRTHDAY_CONFIG.senderName}
-        </span>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onNext();
-          }}
-          className="inline-flex items-center gap-2 rounded-full bg-[#b85d76] px-5 py-2 text-xs font-medium text-[#fffdfb] hover:opacity-95"
-        >
-          <span>Kanal 3: Ufak Bir İz</span>
-        </button>
-      </div>
+      {done && (
+        <div className="stage-in mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#f0e2e6] pt-4 sm:mt-6">
+          <span className="font-serif text-2xl italic text-[#b85d76]">
+            {BIRTHDAY_CONFIG.senderName}
+          </span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onNext();
+            }}
+            className="inline-flex items-center gap-2 rounded-full bg-[#b85d76] px-5 py-2 text-xs font-medium text-[#fffdfb] hover:opacity-95"
+          >
+            <span>Kanal 3: Ufak Bir İz</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
