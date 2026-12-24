@@ -38,7 +38,7 @@ const CHANNELS: Array<{
 }> = [
   { id: 1, code: "01", label: "2004 Haber", shortLabel: "Haber" },
   { id: 2, code: "02", label: "Mektup", shortLabel: "Mektup" },
-  { id: 3, code: "03", label: "Hediyen", shortLabel: "Hediye" },
+  { id: 3, code: "03", label: "Ufak Bir İz", shortLabel: "İyilik" },
   { id: 4, code: "04", label: "2027 Notu", shortLabel: "2027" },
 ];
 
@@ -699,7 +699,7 @@ function LetterChannel({ onNext }: { onNext: () => void }) {
           }}
           className="inline-flex items-center gap-2 rounded-full bg-[#b85d76] px-5 py-2 text-xs font-medium text-[#fffdfb] hover:opacity-95"
         >
-          <span>Kanal 3: Hediyeni Seç</span>
+          <span>Kanal 3: Ufak Bir İz</span>
         </button>
       </div>
     </div>
@@ -916,9 +916,9 @@ function GiftChannel({
           CH 03 · Senin Adına Bir İyilik
         </span>
         <p className="mt-1.5 text-sm leading-relaxed text-[#6c545d]">
-          Bu sene elinde duracak bir şey almak yerine, senin adınla bir yerlerde
-          ufak da olsa güzel bir iz kalsın istedim. Hangisi içine daha çok
-          sinerse onu seçebilirsin.
+          Bir hediye kabul etmeyeceğini tahmin ettiğim için, yeni yaşın
+          vesilesiyle senin adına ufak bir iyilik yapmak istedim. Hangisi içine
+          sinerse seçebilirsin.
         </p>
       </div>
 
@@ -1007,6 +1007,16 @@ function GiftChannel({
       </div>
 
       {error && <p className="text-xs text-[#b84a5e]">{error}</p>}
+
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={onNext}
+          className="text-xs text-[#8d747d] underline-offset-4 hover:text-[#b85d76] hover:underline"
+        >
+          İstersen seçmeden geç
+        </button>
+      </div>
     </div>
   );
 }
