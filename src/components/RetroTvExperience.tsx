@@ -98,6 +98,7 @@ export function RetroTvExperience({
       if (nextChannel === 1) {
         audioRef.current?.pauseIfPlaying();
         if (videoRef.current) {
+          videoRef.current.playbackRate = 0.88;
           videoRef.current.currentTime = 0;
           videoRef.current.play().catch(() => undefined);
         }
@@ -138,6 +139,7 @@ export function RetroTvExperience({
   const handleReplayVideo = () => {
     if (!videoRef.current) return;
     setVideoEnded(false);
+    videoRef.current.playbackRate = 0.88;
     videoRef.current.currentTime = 0;
     videoRef.current.play().catch(() => undefined);
   };
@@ -240,6 +242,12 @@ export function RetroTvExperience({
                         autoPlay
                         playsInline
                         muted={videoMuted}
+                        onLoadedMetadata={(e) => {
+                          e.currentTarget.playbackRate = 0.88;
+                        }}
+                        onPlay={(e) => {
+                          e.currentTarget.playbackRate = 0.88;
+                        }}
                         onEnded={() => setVideoEnded(true)}
                         onError={() => setHasVideoFile(false)}
                         className="crt-flicker h-full w-full object-cover contrast-[1.12] saturate-[0.82] sepia-[0.16] brightness-[0.95]"
