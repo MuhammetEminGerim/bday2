@@ -21,6 +21,15 @@ export interface CapsuleRecord {
   unlockDate: string;
 }
 
+export interface VisitSession {
+  id: string;
+  startedAt: string;
+  lastSeenAt: string;
+  durationSeconds: number;
+  device: string;
+  steps: string[];
+}
+
 export interface VisitEvent {
   type: "page_open" | "star_explore" | "donation_chosen" | "capsule_sealed" | "receipt_uploaded";
   detail: string;
@@ -31,12 +40,14 @@ export interface BirthdayAppState {
   donation: DonationRecord | null;
   capsule: CapsuleRecord | null;
   events: VisitEvent[];
+  visits: VisitSession[];
 }
 
 const DEFAULT_STATE: BirthdayAppState = {
   donation: null,
   capsule: null,
   events: [],
+  visits: [],
 };
 
 const STATE_KEY = "petek_2026_birthday_state";
@@ -78,6 +89,7 @@ async function readVercelBlob(): Promise<BirthdayAppState> {
     donation: parsed.donation ?? null,
     capsule: parsed.capsule ?? null,
     events: Array.isArray(parsed.events) ? parsed.events : [],
+    visits: Array.isArray(parsed.visits) ? parsed.visits : [],
   };
 }
 
@@ -174,6 +186,7 @@ async function readLocal(): Promise<BirthdayAppState> {
       donation: parsed.donation ?? null,
       capsule: parsed.capsule ?? null,
       events: Array.isArray(parsed.events) ? parsed.events : [],
+      visits: Array.isArray(parsed.visits) ? parsed.visits : [],
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -196,6 +209,7 @@ export async function saveAppState(state: BirthdayAppState): Promise<void> {
   const trimmed: BirthdayAppState = {
     ...state,
     events: state.events.slice(-40),
+    visits: (state.visits || []).slice(-30),
   };
   if (hasVercelBlob()) return writeVercelBlob(trimmed);
   if (hasUpstash()) return writeUpstash(trimmed);

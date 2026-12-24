@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as {
-      action?: "fulfill" | "reset_donation" | "reset_capsule";
+      action?: "fulfill" | "reset_donation" | "reset_capsule" | "reset_visits";
       receiptImageData?: string;
       receiptNote?: string;
     };
@@ -83,6 +83,9 @@ export async function POST(req: NextRequest) {
       state.donation = null;
     } else if (body.action === "reset_capsule") {
       state.capsule = null;
+    } else if (body.action === "reset_visits") {
+      state.visits = [];
+      state.events = [];
     } else {
       return NextResponse.json({ error: "Geçersiz işlem." }, { status: 400 });
     }

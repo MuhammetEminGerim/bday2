@@ -70,31 +70,92 @@ export function RetroTvExperience({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<AudioPlayerHandle | null>(null);
   const switchTimerRef = useRef<number | null>(null);
+  const sessionIdRef = useRef<string>("");
+  const activeSecondsRef = useRef<number>(0);
+  const visibleSinceRef = useRef<number | null>(null);
 
-  useEffect(() => {
+  const reportVisit = (
+    step?: string,
+    useBeacon = false,
+    type: "page_open" | "visit_ping" = "visit_ping"
+  ) => {
+    if (!sessionIdRef.current) return;
+    const now = Date.now();
+    if (visibleSinceRef.current !== null && !document.hidden) {
+      activeSecondsRef.current += Math.max(
+        0,
+        (now - visibleSinceRef.current) / 1000
+      );
+      visibleSinceRef.current = now;
+    }
+
+    const payload = JSON.stringify({
+      type,
+      detail: "Petek 25.12 TV sayfasını açtı",
+      sessionId: sessionIdRef.current,
+      durationSeconds: Math.round(activeSecondsRef.current),
+      step,
+    });
+
+    if (useBeacon && typeof navigator !== "undefined" && navigator.sendBeacon) {
+      navigator.sendBeacon(
+        "/api/track",
+        new Blob([payload], { type: "application/json" })
+      );
+      return;
+    }
+
     fetch("/api/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "page_open",
-        detail: "Petek 25.12 TV sayfasını açtı",
-      }),
+      body: payload,
+      keepalive: true,
     }).catch(() => undefined);
+  };
+
+  useEffect(() => {
+    sessionIdRef.current =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID().slice(0, 12)
+        : `v-${Date.now().toString(36)}`;
+    visibleSinceRef.current = document.hidden ? null : Date.now();
+
+    reportVisit("Sayfayı açtı", false, "page_open");
 
     // Check if public/haber-2004.mp4 has been added
     fetch("/haber-2004.mp4", { method: "HEAD" })
       .then((res) => setHasVideoFile(res.ok))
       .catch(() => setHasVideoFile(false));
 
+    const heartbeat = window.setInterval(() => {
+      if (!document.hidden) {
+        reportVisit();
+      }
+    }, 20000);
+
     const handleVisibility = () => {
-      if (document.hidden && videoRef.current) {
-        videoRef.current.pause();
+      if (document.hidden) {
+        if (videoRef.current) {
+          videoRef.current.pause();
+        }
+        reportVisit(undefined, true);
+        visibleSinceRef.current = null;
+      } else {
+        visibleSinceRef.current = Date.now();
       }
     };
+
+    const handlePageHide = () => {
+      reportVisit(undefined, true);
+    };
+
     document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pagehide", handlePageHide);
 
     return () => {
+      window.clearInterval(heartbeat);
       document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pagehide", handlePageHide);
       if (switchTimerRef.current) window.clearTimeout(switchTimerRef.current);
     };
   }, []);
@@ -105,6 +166,11 @@ export function RetroTvExperience({
     playChannelSwitchSound(240);
     setChannel(nextChannel);
     setVideoEnded(false);
+
+    const chMeta = CHANNELS.find((c) => c.id === nextChannel);
+    if (chMeta) {
+      reportVisit(`CH ${chMeta.code} ${chMeta.shortLabel}`);
+    }
 
     switchTimerRef.current = window.setTimeout(() => {
       setSwitching(false);
@@ -170,7 +236,10 @@ export function RetroTvExperience({
       <div className="relative z-40 flex w-full justify-end gap-2 px-4 pt-4 sm:fixed sm:right-4 sm:top-4 sm:w-auto sm:p-0">
         <button
           type="button"
-          onClick={() => setArchiveOpen(true)}
+          onClick={() => {
+            setArchiveOpen(true);
+            reportVisit("2004 Gazetesi");
+          }}
           className="inline-flex items-center gap-1.5 rounded-full border border-[#dfd0c2] bg-[#fffdfb]/90 px-3.5 py-1.5 text-xs text-[#6c545d] shadow-xs backdrop-blur-sm transition-colors hover:border-[#b85d76] hover:text-[#2e2026]"
         >
           <History className="h-3.5 w-3.5 text-[#b85d76]" />
@@ -297,7 +366,10 @@ export function RetroTvExperience({
                         onPlay={(e) => {
                           e.currentTarget.playbackRate = 0.88;
                         }}
-                        onEnded={() => setVideoEnded(true)}
+                        onEnded={() => {
+                          setVideoEnded(true);
+                          reportVisit("Haberi bitirdi");
+                        }}
                         onError={() => setHasVideoFile(false)}
                         className="crt-flicker h-full w-full object-cover contrast-[1.12] saturate-[0.82] sepia-[0.16] brightness-[0.95]"
                       />

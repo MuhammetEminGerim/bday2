@@ -44,6 +44,14 @@ function compressImageFile(file: File): Promise<string> {
   });
 }
 
+function formatDuration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} sn`;
+  const mins = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem === 0 ? `${mins} dk` : `${mins} dk ${rem} sn`;
+}
+
 export default function AdminPage() {
   const [password, setPassword] = useState("");
   const [data, setData] = useState<AdminPayload | null>(null);
@@ -98,7 +106,7 @@ export default function AdminPage() {
   };
 
   const runAction = async (
-    action: "fulfill" | "reset_donation" | "reset_capsule"
+    action: "fulfill" | "reset_donation" | "reset_capsule" | "reset_visits"
   ) => {
     setLoading(true);
     setActionMsg(null);
@@ -223,6 +231,58 @@ export default function AdminPage() {
           {error}
         </div>
       )}
+
+      {/* Visits & Active Time Spent */}
+      <section className="rounded-2xl border border-[#ead9dd] bg-[#fffdfb] p-6 shadow-xs space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-serif text-2xl text-[#b85d76]">
+            Ziyaretler ve Geçirilen Süre
+          </h2>
+          {((state.visits && state.visits.length > 0) ||
+            state.events.length > 0) && (
+            <button
+              type="button"
+              onClick={() => runAction("reset_visits")}
+              className="inline-flex items-center gap-1.5 text-xs text-[#6c545d] hover:text-[#b84a5e]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Ziyaretleri temizle</span>
+            </button>
+          )}
+        </div>
+
+        {!state.visits || state.visits.length === 0 ? (
+          <p className="text-sm text-[#6c545d]">
+            Henüz kayıtlı ziyaret yok.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {[...state.visits].reverse().map((v) => (
+              <div
+                key={v.id}
+                className="rounded-xl border border-[#eedee2] bg-[#fdf9f6] p-4 space-y-2 text-sm"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium text-[#2e2026]">
+                    {v.device} ·{" "}
+                    <span className="text-[#b85d76] tabular-nums">
+                      {formatDuration(v.durationSeconds)}
+                    </span>
+                  </span>
+                  <span className="text-xs text-[#876d76] tabular-nums">
+                    {new Date(v.startedAt).toLocaleString("tr-TR")}
+                  </span>
+                </div>
+                {v.steps.length > 0 && (
+                  <p className="text-xs text-[#6c545d]">
+                    Gezdikleri: {v.steps.join(" → ")}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* Donation Status & Receipt Upload */}
       <section className="rounded-2xl border border-[#ead9dd] bg-[#fffdfb] p-6 shadow-xs space-y-5">
