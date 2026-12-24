@@ -327,13 +327,21 @@ export function RetroTvExperience({
 
           <div className="grid gap-3 lg:grid-cols-[1fr_200px] lg:items-stretch lg:gap-5">
             {/* Recessed CRT Screen Bezel */}
-            <div className="relative overflow-hidden rounded-[22px] border-[5px] border-[#42383a] bg-[#1a1618] shadow-[inset_0_6px_18px_rgba(0,0,0,0.75)]">
+            <div
+              className={`relative overflow-hidden rounded-[22px] border-[5px] border-[#42383a] shadow-[inset_0_6px_18px_rgba(0,0,0,0.75)] ${
+                !poweredOn || channel === 1
+                  ? "bg-[#1a1618]"
+                  : channel === 2
+                    ? "bg-[#fffdfb]"
+                    : "bg-[#fdf9f6]"
+              }`}
+            >
               {/* Screen interior */}
               <div
                 className={`relative w-full transition-[min-height] duration-300 ${
                   !poweredOn || channel === 1
                     ? "aspect-video min-h-[260px] sm:min-h-[380px]"
-                    : "min-h-[420px]"
+                    : "flex min-h-[420px] flex-col"
                 }`}
               >
                 {/* Static snow flash between channels */}
@@ -501,14 +509,14 @@ export function RetroTvExperience({
 
                 {/* CH 02: Mektup */}
                 {poweredOn && channel === 2 && (
-                  <div className="relative z-10 h-full w-full">
+                  <div className="relative z-10 flex w-full flex-1 flex-col">
                     <LetterChannel onNext={() => handleChannelClick(3)} />
                   </div>
                 )}
 
                 {/* CH 03: Ufak Bir İz */}
                 {poweredOn && channel === 3 && (
-                  <div className="relative z-10 h-full w-full">
+                  <div className="relative z-10 flex w-full flex-1 flex-col">
                     <GiftChannel
                       donation={donation}
                       onChosen={(d) => setDonation(d)}
@@ -519,7 +527,7 @@ export function RetroTvExperience({
 
                 {/* CH 04: 2027 Zaman Kapsülü */}
                 {poweredOn && channel === 4 && (
-                  <div className="stage-in relative z-10 h-full w-full bg-[#fdf9f6] p-4 sm:p-8">
+                  <div className="stage-in relative z-10 flex w-full flex-1 flex-col bg-[#fdf9f6] p-4 sm:p-8">
                     <div className="mb-3.5 flex items-center justify-between border-b border-[#eedee2] pb-2.5 sm:mb-4 sm:pb-3">
                       <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
                         CH 04 · 2027 Notu
@@ -724,16 +732,13 @@ function LetterChannel({ onNext }: { onNext: () => void }) {
   const done = typed >= total;
 
   useEffect(() => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
     const id = window.setInterval(() => {
       setTyped((t) => {
         if (t >= total) {
           window.clearInterval(id);
           return t;
         }
-        return reduced ? total : t + 1;
+        return t + 1;
       });
     }, 28);
     return () => window.clearInterval(id);
@@ -752,7 +757,7 @@ function LetterChannel({ onNext }: { onNext: () => void }) {
   return (
     <div
       onClick={() => setTyped(total)}
-      className="stage-in relative flex h-full w-full cursor-default flex-col justify-between bg-[#fffdfb] p-4 text-left sm:p-9"
+      className="stage-in relative flex w-full flex-1 cursor-default flex-col justify-between bg-[#fffdfb] p-4 text-left sm:p-9"
     >
       <div>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#f0e2e6] pb-2.5 sm:mb-5 sm:pb-3">
@@ -776,20 +781,31 @@ function LetterChannel({ onNext }: { onNext: () => void }) {
           Sevgili {BIRTHDAY_CONFIG.recipientHonorific},
         </h2>
 
-        <div className="mt-3.5 min-h-[11rem] space-y-3 font-serif text-[16.5px] leading-relaxed text-[#3d2d34] sm:mt-4 sm:min-h-[13rem] sm:space-y-3.5 sm:text-xl">
-          {paragraphs.map((p, i) => {
-            const shown = Math.max(0, Math.min(p.length, typed - starts[i]));
-            if (shown === 0) return null;
-            const isTypingHere = !done && shown < p.length;
-            return (
-              <p key={i}>
-                {p.slice(0, shown)}
-                {isTypingHere && (
-                  <span className="caret ml-0.5 text-[#b85d76]">|</span>
-                )}
-              </p>
-            );
-          })}
+        <div className="relative mt-3.5 font-serif text-[16.5px] leading-relaxed text-[#3d2d34] sm:mt-4 sm:text-xl">
+          {/* Reserve exact full height from the first character so there is no dark bottom gap or layout jump */}
+          <div
+            aria-hidden="true"
+            className="invisible select-none space-y-3 sm:space-y-3.5"
+          >
+            {paragraphs.map((p, i) => (
+              <p key={i}>{p}</p>
+            ))}
+          </div>
+          <div className="absolute inset-0 space-y-3 sm:space-y-3.5">
+            {paragraphs.map((p, i) => {
+              const shown = Math.max(0, Math.min(p.length, typed - starts[i]));
+              if (shown === 0) return null;
+              const isTypingHere = !done && shown < p.length;
+              return (
+                <p key={i}>
+                  {p.slice(0, shown)}
+                  {isTypingHere && (
+                    <span className="caret ml-0.5 text-[#b85d76]">|</span>
+                  )}
+                </p>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -899,7 +915,7 @@ function GiftChannel({
   if (donation && !editing) {
     const fulfilled = donation.status === "fulfilled";
     return (
-      <div className="stage-in flex h-full w-full flex-col justify-between bg-[#fdf9f6] p-4 sm:p-8">
+      <div className="stage-in flex w-full flex-1 flex-col justify-between bg-[#fdf9f6] p-4 sm:p-8">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#eedee2] pb-3">
             <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
@@ -1025,7 +1041,7 @@ function GiftChannel({
   }
 
   return (
-    <div className="stage-in h-full w-full space-y-3.5 bg-[#fdf9f6] p-4 sm:space-y-5 sm:p-7">
+    <div className="stage-in flex w-full flex-1 flex-col justify-between space-y-3.5 bg-[#fdf9f6] p-4 sm:space-y-5 sm:p-7">
       <div className="border-b border-[#eedee2] pb-2.5 sm:pb-3">
         <span className="text-xs font-medium tracking-wider text-[#b85d76] uppercase">
           CH 03 · Ufak Bir İz
